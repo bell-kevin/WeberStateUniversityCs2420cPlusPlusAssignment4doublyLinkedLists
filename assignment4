@@ -1,0 +1,311 @@
+#include <iostream>
+#include <string>
+#include <sstream>
+
+using std::string;
+using std::cin;
+using std::cout;
+using std::cerr;
+using std::endl;
+using std::stringstream;
+
+//******************
+//The Node class
+//******************
+template <typename T>
+class Node {
+public:
+  T data{};
+  Node<T>* link{ nullptr };
+};
+
+//******************
+// The linked list base class
+//******************
+template <typename T>
+class LinkedListBase {
+public:
+  ~LinkedListBase();
+
+  T getFifthElement() const { cerr << "Error: You didn't override this base class method yet" << endl; T temp{}; return temp; }
+  void insertNewFifthElement(const T& data) { cerr << "Error: You didn't override this base class method yet" << endl; }
+  void deleteFifthElement() { cerr << "Error: You didn't override this base class method yet" << endl; }
+  void swapFifthAndSeventhElement() { cerr << "Error: You didn't override this base class method yet" << endl; }
+  T getLast() const;
+  void pushFront(const T& data);
+  void pushBack(const T& data);
+  void popFront();
+  void popBack();
+  string getStringFromList();
+protected:
+  Node<T>* head{ nullptr };
+  Node<T>* tail{ nullptr };
+  unsigned int count{ 0 };
+};
+
+template <typename T>
+LinkedListBase<T>::~LinkedListBase() {
+  Node<T>* temp = head;
+  while (temp) {
+    head = head->link;
+    delete temp;
+    temp = head;
+  }
+}
+//This method helps return a string representation of all nodes in the linked list, do not modify.
+template <typename T>
+string LinkedListBase<T>::getStringFromList() {
+  stringstream ss;
+  if (!this->head) {
+    ss << "The list is empty.";
+  }
+  else {
+
+    Node<T>* currentNode = this->head;
+    ss << currentNode->data;
+    currentNode = currentNode->link;
+
+    while (currentNode) {
+      ss << " " << currentNode->data;
+      currentNode = currentNode->link;
+    };
+  }
+  return ss.str();
+}
+
+template <typename T>
+T LinkedListBase<T>::getLast() const {
+  if (this->tail) {
+    return this->tail->data;
+  }
+  else {
+    throw 1;
+  }
+}
+
+template <typename T>
+void LinkedListBase<T>::pushFront(const T& data) {
+
+  if (!head) {
+    // Scenario: The list is empty
+    Node<T>* temp = new Node<T>();
+    temp->data = data;
+    this->head = temp;
+    this->tail = temp;
+    count++;
+  }
+  else {
+    // Scenario: One or more nodes
+    Node<T>* temp = new Node<T>();
+    temp->data = data;
+    temp->link = this->head;
+    this->head = temp;
+    count++;
+  }
+}
+
+template <typename T>
+void LinkedListBase<T>::pushBack(const T& data) {
+  if (!head) {
+    //Scenario: The list is empty
+    Node<T>* temp = new Node<T>();
+    temp->data = data;
+    this->head = temp;
+    this->tail = temp;
+    count++;
+  }
+  else {
+    Node<T>* temp = new Node<T>();
+    temp->data = data;
+    this->tail->link = temp;
+    this->tail = temp;
+    count++;
+  }
+}
+
+template <typename T>
+void LinkedListBase<T>::popFront() {
+
+  if (!head) {
+    // Scenario: The list is empty
+    cout << "The list was already empty" << endl;
+    return;
+  }
+  else if (this->head == this->tail) {
+    // Scenario: One node list
+    this->tail = nullptr;
+    delete this->head;
+    this->head = nullptr;
+    count--;
+  }
+  else {
+    // Scenario: General, at least two or more nodes
+    Node<T>* temp = nullptr;
+    temp = this->head->link;
+    delete this->head;
+    this->head = temp;
+    count--;
+  }
+}
+
+template <typename T>
+void LinkedListBase<T>::popBack() {
+  if (!this->head) {
+    // Scenario: The list is empty
+    cout << "The list was already empty" << endl;
+    return;
+  }
+  else if (this->head == this->tail) {
+    // Scenario: One node list
+    this->tail = nullptr;
+    delete this->head;
+    this->head = nullptr;
+    count--;
+  }
+  else {
+    // Scenario: General, at least two or more nodes
+    Node<T>* temp = nullptr;
+    temp = head;
+
+    while (temp->link != this->tail) {
+      temp = temp->link; // This is like i++;
+    }
+
+    // temp is now at the second to tail node
+    delete this->tail;
+    this->tail = temp;
+    this->tail->link = nullptr;
+    count--;
+  }
+}
+
+//**********************************
+//Write your code below here
+//**********************************
+
+
+template <typename T>
+class SinglyLinkedList : public LinkedListBase<T> {
+public:
+  // TODO, your methods declarations here
+  T getFifthElement() const;
+  void insertNewFifthElement(const T& value);
+  void deleteFifthElement();
+  void swapFifthAndSeventhElement();
+};
+
+// TODO, your method definitions here
+template <typename T>
+T SinglyLinkedList<T>::getFifthElement() const {
+  if (this->count < 5) {
+    throw std::out_of_range("No fifth element exists");
+  }
+
+  Node<T>* currentNode = this->head;
+  for (int i = 1; i < 5; i++) {
+    currentNode = currentNode->link;
+  }
+
+  return currentNode->data;
+}
+
+template <typename T>
+void SinglyLinkedList<T>::insertNewFifthElement(const T& value) {
+  if (this->count < 4) {
+    return; // No need to insert if there are fewer than 4 elements
+  }
+  else if (this->count == 4) {
+    // Insert as the new last element
+    Node<T>* newNode = new Node<T>();
+    newNode->data = value;
+    this->tail->link = newNode;
+    this->tail = newNode;
+    this->count++;
+  }
+  else {
+    // Find the fourth node
+    Node<T>* fourthNode = this->head;
+    for (int i = 1; i < 4; i++) {
+      fourthNode = fourthNode->link;
+    }
+
+    // Find the fifth node
+    Node<T>* fifthNode = fourthNode->link;
+
+    // Insert the new node between the fourth and fifth nodes
+    Node<T>* newNode = new Node<T>();
+    newNode->data = value;
+    newNode->link = fifthNode;
+    fourthNode->link = newNode;
+    this->count++;
+  }
+}
+
+template <typename T>
+void SinglyLinkedList<T>::deleteFifthElement() {
+  if (this->count < 5) {
+    return; // No need to delete if there are fewer than 5 elements
+  }
+
+  // Find the fourth node
+  Node<T>* fourthNode = this->head;
+  for (int i = 1; i < 4; i++) {
+    fourthNode = fourthNode->link;
+  }
+
+  // Find the fifth node
+  Node<T>* fifthNode = fourthNode->link;
+
+  // Find the sixth node
+  Node<T>* sixthNode = fifthNode->link;
+
+  // Delete the fifth node
+  delete fifthNode;
+
+  // Update the fourth node's link
+  fourthNode->link = sixthNode;
+
+  if (!sixthNode) {
+    // If there is no sixth node, update the tail to the fourth node
+    this->tail = fourthNode;
+  }
+
+  this->count--;
+}
+
+template <typename T>
+void SinglyLinkedList<T>::swapFifthAndSeventhElement() {
+    if (this->count < 7) {
+        return; // No need to swap if there are fewer than 7 elements
+    }
+
+    // Find the fourth, fifth, sixth, and seventh nodes
+    Node<T>* fourthNode = this->head;
+    Node<T>* fifthNode = nullptr;
+    Node<T>* sixthNode = nullptr;
+    Node<T>* seventhNode = nullptr;
+
+    for (int i = 1; i < 4; i++) {
+        fourthNode = fourthNode->link;
+    }
+
+    fifthNode = fourthNode->link;
+    sixthNode = fifthNode->link;
+    seventhNode = sixthNode->link;
+
+    // Rearrange the pointers
+    fourthNode->link = seventhNode;
+    sixthNode->link = fifthNode;
+    fifthNode->link = seventhNode->link;
+    seventhNode->link = sixthNode;
+
+    if (this->tail == seventhNode) {
+        // If the seventh node was the tail, update the tail to the fifth node
+        this->tail = fifthNode;
+    }
+}
+
+
+//**********************************
+//Write your code above here
+//**********************************
