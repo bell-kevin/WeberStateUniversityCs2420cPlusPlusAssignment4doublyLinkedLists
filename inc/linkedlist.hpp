@@ -149,6 +149,7 @@ public:
   T& operator[](const unsigned int index) const;
   void insert(const unsigned int index, const T& value);
   void remove(const unsigned int index);
+  void removeAllInstances(const T& value);
 
   
 private:
@@ -225,44 +226,77 @@ void DoublyLinkedList<T>::insert(const unsigned int index, const T& value) {
 
 template <typename T>
 void DoublyLinkedList<T>::remove(const unsigned int index) {
-    if (!this->head) {
-        throw std::out_of_range("list is empty");
+  if (!this->head) {
+    // Scenario: List is empty
+    return;
+  }
+
+  if (index == 0) {
+    // Scenario: Remove the head
+    Node<T>* temp = this->head;
+    this->head = this->head->next;
+    if (this->head) {
+      this->head->prev = nullptr;
     }
-    if (index == 0) {
-        // remove from the beginning
-        Node<T>* temp = this->head;
-        this->head = this->head->next;
-        if (this->head) {
-            this->head->prev = nullptr;
-        } else {
-            this->tail = nullptr;
-        }
-        delete temp;
-    } else {
-        // remove from the middle or end
-        Node<T>* temp = this->head;
-        unsigned int i = 0;
-        while (temp && i < index - 1) {
-            temp = temp->next;
-            i++;
-        }
-        if (!temp || !temp->next) {
-            throw std::out_of_range("invalid index");
-        }
-        Node<T>* nodeToRemove = temp->next;
-        temp->next = nodeToRemove->next;
-        if (nodeToRemove->next) {
-            nodeToRemove->next->prev = temp;
-        } else {
-            this->tail = temp;
-        }
-        delete nodeToRemove;
+    else {
+      // Scenario: List is now empty
+      this->tail = nullptr;
     }
+    delete temp;
+  }
+  else {
+    Node<T>* currentNode = this->head;
+    unsigned int currentIndex = 0;
+
+    while (currentNode && currentIndex < index) {
+      currentNode = currentNode->next;
+      currentIndex++;
+    }
+
+    if (!currentNode) {
+      // Scenario: Index is out of range
+      return;
+    }
+
+    if (!currentNode->next) {
+      // Scenario: Remove the tail
+      this->tail = currentNode->prev;
+      this->tail->next = nullptr;
+      delete currentNode;
+    }
+    else {
+      // Scenario: Remove a node in the middle
+      currentNode->prev->next = currentNode->next;
+      currentNode->next->prev = currentNode->prev;
+      delete currentNode;
+    }
+  }
 }
 
 
-
-
+template <typename T>
+void DoublyLinkedList<T>::removeAllInstances(const T& value) {
+    Node<T>* currentNode = this->head;
+    while (currentNode) {
+        if (currentNode->data == value) {
+            Node<T>* nodeToRemove = currentNode;
+            if (nodeToRemove->prev) {
+                nodeToRemove->prev->next = nodeToRemove->next;
+            } else {
+                this->head = nodeToRemove->next;
+            }
+            if (nodeToRemove->next) {
+                nodeToRemove->next->prev = nodeToRemove->prev;
+            } else {
+                this->tail = nodeToRemove->prev;
+            }
+            currentNode = currentNode->next;
+            delete nodeToRemove;
+        } else {
+            currentNode = currentNode->next;
+        }
+    }
+}
 
   // some code here
  
